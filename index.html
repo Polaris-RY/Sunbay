@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#8edcf7">
+<meta name="description" content="晴湾假日是一款打开浏览器就能玩的单人 3D 海岛游戏。开着会飞的跑车送菜，去渔港钓鱼、森林寻宝、夜市翻牌，再给今天的旅程拍一张明信片。">
+<meta property="og:title" content="晴湾假日 · Sunbay">
+<meta property="og:url" content="https://polaris-ry.github.io/Sunbay/">
+<meta property="og:image" content="https://polaris-ry.github.io/Sunbay/docs/sunbay.jpg">
+<meta property="og:image:alt" content="红色飞车掠过晴湾小镇，远方是日落灯塔。">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="今天的菜送到了，接下来去哪座岛？开着会飞的跑车，给自己放个假。">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_CN">
+<title>晴湾假日 · Sunbay</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#183c3f;--pine:#136153;--turq:#087762;--sugar:#fffdf1;--bold:#ffcb52;--shade:0 3px 0 #17373c28,0 7px 20px #17373c18;--round:18px;font:15px/1.42 system-ui,"Microsoft YaHei",sans-serif;color:var(--ink)}
+html,body,#screen{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+body{user-select:none;background:#93d5fe;}body.dusk{background:#f6aca1}
+#screen{position:relative;isolation:isolate;background:linear-gradient(#61befc 0%,#94deff 18%,#d3f2ff 35%,#fffae2 60%);touch-action:none}
+.dusk #screen{background:linear-gradient(#827fc7 0%,#ffb2a6 19%,#ffdaaa 35%,#fff0be 60%)}
+#world{position:absolute;display:block;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#world:active{cursor:grabbing}
+[hidden]{display:none!important}
+button{color:inherit;background:var(--sugar);cursor:pointer;font:inherit;font-weight:650;border:0;box-shadow:var(--shade);border-radius:14px;padding:10px 15px;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:background .14s,transform .14s;touch-action:manipulation}
+button:hover{background:#ffefbf;transform:translateY(-1px)}
+button:active,button.held{transform:translateY(2px);box-shadow:none}
+button:focus-visible{outline:3px solid #ff9c29;outline-offset:3px}
+button:disabled{opacity:.5;cursor:default;transform:none}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;width:21px;height:21px}
+h1,h2,p{margin:0}
+#hud{position:absolute;inset:0;pointer-events:none}
+#hud button,#joy{pointer-events:auto}
+#left,#right,#wheel,#tips,#commands,#cue,#bar,#toast,#clock{position:absolute;display:flex;gap:10px;align-items:center}
+#left{top:22px;left:22px;flex-direction:column;align-items:flex-start}
+#brand{display:flex;align-items:center;gap:10px;background:var(--pine);color:var(--sugar);border-radius:19px;padding:8px 16px 8px 10px;box-shadow:var(--shade)}
+#brand i{display:grid;place-items:center;width:40px;height:40px;background:#ffd369;color:#12604d;border-radius:13px}
+#brand svg{width:31px;height:31px}
+#brand strong{display:block;font-weight:800;font-size:18px;letter-spacing:1.2px}
+#brand small{display:block;letter-spacing:2.55px;font-size:10px;line-height:1.25;color:#ffe397;font-weight:750}
+#stats{display:flex;align-items:center;gap:13px;background:var(--sugar);padding:8px 14px;border-radius:25px;box-shadow:var(--shade)}
+#stats span{display:flex;gap:5px;align-items:center;font-size:15px;font-weight:750;font-variant-numeric:tabular-nums}
+#stats .coin{color:#ad651a;fill:#ffc747}#stats .veg{color:#d96530;fill:#ffcc71}#stats .seal{color:#26846c}
+#job{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:#173d3fee;color:white;padding:11px 15px;gap:4px;font-size:14px;max-width:270px}
+#job small{color:#ffdf8e;font-size:12px;font-weight:650;letter-spacing:.6px}
+#right{top:21px;right:21px;align-items:flex-end;flex-direction:column;gap:10px}
+#radar{padding:5px;border-radius:50%;position:relative}
+#mini{width:140px;height:140px;display:block;border-radius:50%}
+#radar span{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);width:max-content;max-width:160px;padding:4px 14px;border-radius:18px;font-size:12px;background:var(--pine);color:white}
+#tools{display:flex;flex-direction:column;gap:8px;margin-top:9px}
+#tools button{width:50px;padding:9px 4px;flex-direction:column;gap:2px;font-size:11px}
+#tools button:hover{background:#fff0b8}
+#commands{right:23px;bottom:23px;justify-content:flex-end}
+#tips{left:23px;bottom:23px;font-size:13px;font-weight:600;color:#fff;background:#17373cbd;backdrop-filter:blur(10px);padding:10px 15px;border-radius:16px}
+#tips span{white-space:nowrap}
+kbd{display:inline-block;border:1px solid #7f938f80;border-bottom-width:2px;background:#ffffff38;min-width:24px;border-radius:6px;padding:2px 5px;text-align:center;font:bold 12px/1.22 system-ui}
+#tips kbd{background:#ffffff24;border-color:#ffffff52;margin-right:4px}
+#cue{bottom:83px;left:50%;transform:translateX(-50%);max-width:90vw;width:max-content}
+#cue button{border-radius:25px;min-height:49px;padding:11px 20px}
+.primary,#use{background:var(--bold);color:#503914}
+.primary:hover,#use:hover{background:#ffdc76}
+#use{font-size:16px}
+#ride{background:var(--pine);color:#fff;border-radius:24px;padding:12px 17px}
+#ride:hover{background:#197961}
+#commands button{height:47px;border-radius:23px}
+#toast{top:24px;left:50%;transform:translateX(-50%);padding:11px 19px;box-shadow:var(--shade);border-radius:21px;background:#fffcf1f7;max-width:46%;width:max-content;justify-content:center;text-align:center;font-weight:650}
+#toast b{color:var(--turq)}
+#bar{bottom:85px;left:23px;align-items:flex-end;background:#133c42ed;color:#fff;border-radius:20px;padding:8px 15px}
+#bar b{font-size:29px;line-height:1.15;font-variant-numeric:tabular-nums}#bar small{font-weight:700;color:#ffde80;padding-bottom:3px}
+#clock{top:26px;left:50%;transform:translateX(-50%);background:#163f3dea;padding:10px 17px;border-radius:17px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+#clock button{padding:4px 9px;background:#ffffff24;color:white;box-shadow:none;font-size:12px}
+#toast:has(+ #clock:not([hidden])){top:83px;bottom:auto;background:#ecfdff;font-size:13px;padding:6px 12px}
+#joy{display:none;position:absolute;left:26px;bottom:25px;width:110px;height:110px;box-shadow:inset 0 0 0 2px #ffffff5e;background:#183c3f51;border-radius:50%;touch-action:none}
+#joy div{width:48px;height:48px;border-radius:50%;background:#fffc;position:absolute;left:31px;top:31px;box-shadow:var(--shade)}
+#modal{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:#17333755;backdrop-filter:blur(4px);touch-action:pan-y}
+#sheet{background:var(--sugar);padding:23px;border-radius:26px;width:min(490px,100%);box-shadow:0 14px 100px #0b27343b;max-height:95%;overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
+#head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+h2{font-size:23px;letter-spacing:.5px}
+#close{border-radius:50%;width:36px;height:36px;padding:0;background:#ecebde;box-shadow:none;font-size:22px}
+#body{display:grid;gap:12px}
+#body p{font-size:14px;line-height:1.67;color:#49635b}
+#body button{box-shadow:none}
+.wide{width:100%}
+#body .item{display:flex;gap:13px;justify-content:flex-start;background:#f1efe1;width:100%;text-align:left;padding:12px 15px}
+#body .item:hover,#body .item.sel{background:#ffe69b}
+#body .item strong{font-size:15px;display:block}#body small{display:block;font-weight:500;color:#536d65;margin-top:3px}
+#body b{color:var(--pine)}
+#body .item span:nth-child(2){flex:1}
+.swatch{display:block;border-radius:13px;width:39px;height:39px;background:var(--col);box-shadow:inset 0 -6px 0 #123a451c}
+.row{display:flex;align-items:center;gap:10px}.row>*{flex:1}
+#modal.map #sheet{width:min(788px,100%)}
+.split{display:grid;grid-template-columns:1.07fr 1fr;gap:18px;align-items:center}
+#atlas{width:100%;display:block;border-radius:22px}
+#stops{display:grid;gap:6px}
+#stops button.item{padding:9px 10px}
+#stops .swatch{width:29px;height:29px;display:grid;place-items:center;color:white;border-radius:50%;font-size:14px}
+#stops button small{font-size:11px}
+#modal.outfits{justify-content:flex-end;background:transparent;backdrop-filter:none;padding-right:6%}
+.outfits #sheet{width:min(43%,400px)}
+#body .hint{background:#e6eddb;color:#275745;border-radius:14px;padding:11px 14px;font-size:13px}
+#body .tasklist{display:grid;gap:8px}
+#body .taskRow{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;background:#f1efe1;border-radius:14px;padding:11px 12px}
+#body .taskRow.done{background:#e5f1df;color:#39735d}
+#body .taskIcon{display:grid;place-items:center;width:31px;height:31px;border-radius:50%;background:#ffcf61;color:#624616;font-weight:850}
+#body .taskRow.done .taskIcon{background:#53ad7b;color:white}
+#body .taskRow strong{display:block;font-size:14px}
+#body .taskRow small{margin-top:2px}
+#body .taskReward{color:#a9671f;font-weight:800;white-space:nowrap;font-size:12px}
+#body .profile{display:flex;gap:12px;align-items:center;background:#e7f0df;border-radius:15px;padding:11px 13px}
+#body .profileBadge{display:grid;place-items:center;width:43px;height:43px;border-radius:14px;background:var(--npc);color:#fff;font-size:20px;font-weight:850}
+#body .profile strong{display:block;font-size:16px}
+#body .profile small{margin-top:2px}
+#body .setting{display:grid;gap:6px;background:#f1efe1;border-radius:14px;padding:11px 13px}
+#body .setting label{display:flex;justify-content:space-between;font-weight:700}
+#body input[type=range]{width:100%;accent-color:var(--turq)}
+#body .setting output{color:var(--turq);font-variant-numeric:tabular-nums}
+#body .lite{background:#e3eadf}
+#capture{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);display:flex;gap:9px;white-space:nowrap}
+#modal:not([hidden])~#capture{display:none}
+#error{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:var(--sugar);padding:10%}
+@media(max-width:960px){#tips{font-size:12px;gap:7px}#tips span:nth-child(3){display:none}#commands{gap:6px}#commands button{padding:10px 12px}#left{left:14px;top:14px}#right{top:14px;right:14px}#mini{width:114px;height:114px}#job{max-width:225px}}
+@media(pointer:coarse),(max-width:760px){
+ #joy{display:block}#tips,kbd{display:none}#commands{right:14px;bottom:21px;display:flex;flex-wrap:wrap;max-width:57%;gap:7px}#commands button{height:46px;padding:10px 14px;font-size:14px;touch-action:none}
+ #cue{bottom:146px;max-width:98%;justify-content:center;gap:7px}#cue button{font-size:14px;min-height:44px;padding:8px 15px}
+ #bar{left:15px;bottom:211px;padding:7px 11px}#bar b{font-size:22px}
+ #left{gap:7px;left:11px;top:11px}#right{top:11px;right:11px;gap:5px}
+ #mini{width:99px;height:99px}#brand{padding:6px 12px 6px 7px;gap:7px;border-radius:14px}#brand strong{font-size:15px}#brand small{font-size:9px}#brand i{width:30px;height:30px;border-radius:10px}
+ #brand svg{width:24px;height:24px}#stats{padding:7px 11px;gap:9px}#stats span{font-size:13px}#stats svg{width:17px;height:17px}
+ #tools button{padding:5px 3px;width:44px;height:44px;font-size:10px;border-radius:12px}#tools svg{width:18px;height:18px}#tools{gap:6px;margin-top:12px}#job{padding:8px 11px;font-size:12px;max-width:205px}#job small{font-size:11px}
+ #toast,#clock{top:auto;bottom:202px;max-width:85%;font-size:13px}#clock{top:32%;bottom:auto}#bar:not([hidden])~#toast{bottom:257px}
+ #radar span{font-size:11px;padding:4px 9px}#sheet{padding:17px}
+}
+@media(max-width:610px) and (orientation:portrait){
+ .split{grid-template-columns:1fr;gap:12px}#atlas{max-width:215px;margin:0 auto}#stops button.item{padding:7px}#stops button small{display:none}
+ #modal.outfits{align-items:flex-end;padding:11px}#modal.outfits #sheet{width:100%;max-height:48%;padding:14px}
+ .outfits #head{margin-bottom:6px}.outfits #body{gap:7px}#body .looklist{display:flex;gap:5px;flex-wrap:wrap}#body .looklist .item{flex:1;display:block;text-align:center;min-width:65px;padding:7px 4px}#body .looklist .item strong{font-size:11px}#body .looklist .swatch{width:21px;height:21px;margin:0 auto 5px;border-radius:7px}
+}
+@media(max-height:550px){#tools{flex-direction:row}#mini{width:83px;height:83px}#job{max-width:190px}#cue{bottom:76px}#joy{bottom:12px;left:12px;scale:.85}#commands{bottom:12px}#bar{bottom:124px}#toast{bottom:auto;top:6px;max-width:38%}#clock{top:16px}#tools button{width:37px;height:37px;font-size:0;gap:0}#bar:not([hidden])~#toast{bottom:auto}#body .item{padding:7px}#body .swatch{width:23px;height:23px}#right{gap:0}}
+@media(max-width:760px){
+ #toast:has(+ #clock:not([hidden])){top:auto;bottom:26%;left:55%;font-size:12px;max-width:55%}
+ #clock:not([hidden]){top:177px;bottom:auto;font-size:13px;padding:7px 12px}
+}
+@media(max-height:550px){
+ #clock:not([hidden]){top:11px;bottom:auto;font-size:13px;padding:6px 11px}
+ #toast:has(+ #clock:not([hidden])){top:60px;bottom:auto;left:50%;max-width:36%}
+}
+body.night:not(.dusk) #screen{background:linear-gradient(#19183f,#68528a 27%,#ff9787 60%)}
+#stops .stop{display:flex;gap:5px}
+#stops .stop .item{flex:1;gap:7px}
+#stops .stop .pin{padding:7px 10px;font-size:13px;background:#dcecdf}
+#body .route{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#body .route button{padding:7px 12px;white-space:nowrap}
+#body .ferries{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#body .ferries button{background:var(--isle);color:white;display:grid;gap:3px;justify-items:start;padding:12px;text-align:left}
+#body .ferries small{font-size:12px;color:#fff8dd;margin:0}
+#body .ferries b{color:white}
+#body .subhead{font-size:13px;font-weight:800;color:#266855}
+#body .ferries button:hover{filter:brightness(1.1)}
+#body .local{display:flex;gap:5px;flex-wrap:wrap}
+#body .local button{padding:7px 10px;font-size:13px;background:#e4eddf}
+#modal.map #body{gap:9px}
+#modal.map #atlas{max-width:317px;justify-self:center}
+#cue #playHere{background:#fffcf0;color:#066c59}
+.looklist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#body .looklist .item{padding:9px;gap:8px}
+#body .looklist .swatch{width:25px;height:36px;border-radius:9px}
+#body .looklist strong{font-size:14px}
+#body .looklist .sel{box-shadow:inset 0 0 0 2px #efaf31}
+#body .looklist small{font-size:12px}
+#body .reply{text-align:left;justify-content:space-between;background:#f0ead7;padding:12px 15px;font-size:14px}
+#body .reply:after{content:'›';color:var(--turq);font-size:20px;line-height:1}
+#body .reply:hover{background:#ffe49b}
+#body .speech{color:var(--ink);font-size:16px;line-height:1.75;padding:5px 2px}
+#body button.taskRow{text-align:left;font-size:13px;padding:11px 10px;gap:8px}
+#body button.taskRow:hover{background:#ffe49b}
+#body button.taskRow .profileBadge{width:33px;height:35px;border-radius:10px;font-size:15px}
+#body .surf{height:126px;position:relative;overflow:hidden;border-radius:18px;background:radial-gradient(ellipse 62px 12px at 50% 56%,#fff6 65%,#fff9 70%,transparent 75%),linear-gradient(#9edff0 38%,#3ebfbe 40%,#197592)}
+#body .float{position:absolute;top:39%;left:calc(50% - 10px);height:32px;width:20px;border-radius:50%;background:linear-gradient(#de4e37 50%,ivory 50%);animation:bob 1.35s infinite alternate ease-in-out}
+#body .float:before{content:'';position:absolute;left:8px;bottom:30px;height:23px;width:4px;background:#684137}
+@keyframes bob{to{transform:translateY(-6px) rotate(12deg)}}
+#body .dip .float{animation:none;top:73%;transform:rotate(32deg)}
+#body .dip{box-shadow:inset 0 0 0 5px #ffc649}
+#bite{font-size:18px;text-align:center;font-weight:800}
+.fishList,#tiles{display:grid;gap:8px;grid-template-columns:1fr 1fr}
+.fishList{font-size:13px;font-weight:700}
+.gauge{background:#e4e5d6;height:9px;border-radius:9px;overflow:hidden}
+#catchTime{height:100%;background:#16906a;transform-origin:left}
+#tiles{grid-template-columns:repeat(4,1fr)}
+#tiles button{font-size:25px;height:clamp(62px,13vh,100px);background:#35446a;color:#ffd37a;border:3px solid #536995;border-radius:17px;padding:6px}
+#tiles button.up{background:var(--face);border-color:var(--face);color:white}
+#tiles button:disabled{opacity:.62;border-color:#a9cb8f}
+@media(min-width:761px) and (max-height:720px){#tools{display:grid;grid-template-columns:1fr 1fr}#modal.map #sheet{padding:15px 21px}#stops .stop button.item{padding:6px 9px}#modal.map #head{margin-bottom:6px}#modal.map #body{gap:6px}#modal.map #atlas{max-width:285px}#modal.map #stops{gap:4px}#modal.map #stops button.item{padding:4px 8px}#body .ferries button{padding:9px 12px}}
+@media(max-width:610px){
+ #body .ferries button{padding:10px 6px;font-size:13px;justify-items:center;text-align:center}
+ #body .ferries small{font-size:11px}
+ #modal.map #atlas{max-width:175px}
+ #stops .stop .item{padding:6px 8px;font-size:13px}
+ #stops .item strong{font-size:13px}
+ #body .row{gap:5px}#body .row button{padding:10px 6px;font-size:13px}
+ #body .looklist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #body .looklist .item{padding:6px 2px;gap:3px;min-width:0}
+ #body .looklist .item .swatch{display:none}
+ #body .looklist .item strong,#body .looklist .item small{font-size:11px}
+ #modal.outfits #body .hint{padding:7px 10px;font-size:12px}
+ #modal.outfits #sheet{max-height:51%;padding:10px 14px}
+ #modal.outfits #wear{position:sticky;bottom:0;padding:8px}
+}
+@media(max-width:760px) and (max-height:680px) and (min-height:551px){#tools{display:grid;grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<main id="screen">
+<canvas id="world" aria-label="晴湾假日，3D 海岛漫游"></canvas>
+<section id="hud">
+ <div id="left">
+  <div id="brand"><i><svg viewBox="0 0 32 32"><path d="M4 21h24M5 26q3 2 6 0t6 0t6 0t5 0M8 20a8 8 0 0 1 16 0M16 4v4M5 10l3 3M27 10l-3 3"/></svg></i><div><strong>晴湾假日</strong><small>SUNBAY</small></div></div>
+  <div id="stats">
+   <span title="金币"><svg viewBox="0 0 24 24" class="coin"><circle cx="12" cy="12" r="9"/><path d="M12 7v10m-3-3 3 3 3-3"/></svg><b id="money"></b></span>
+   <span title="背包里的蔬菜"><svg viewBox="0 0 24 24" class="veg"><path d="M3 21l5-13q4-5 8 0t-1 8zM15 7l1-5m1 6 5-2M7 13l3 2"/></svg><b id="bag"></b></span>
+   <span title="旅行印章"><svg viewBox="0 0 24 24" class="seal"><path d="M5 5 19 3l1 16-14 2zM9 10l2.5 2.5L16 8m-6 8 6-1"/></svg><b id="seals"></b></span>
+  </div>
+  <button id="job"><small id="mission">今日委托</small><span id="goal"></span></button>
+ </div>
+ <div id="right">
+  <button id="radar" aria-label="打开旅行地图"><canvas id="mini" width="320" height="320"></canvas><span id="region"></span></button>
+  <div id="tools">
+    <button id="mapBtn" title="群岛地图 M"><svg viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg>群岛</button>
+    <button id="closet" title="换装 C"><svg viewBox="0 0 24 24"><path d="M8 3 2 6l2 6 3-1v10h10V11l3 1 2-6-6-3q-4 6-8 0z"/></svg>衣橱</button>
+    <button id="equipment" title="装备 B"><svg viewBox="0 0 24 24"><path d="M9 5V3h6v2M4 12V9q0-4 4-4h8q4 0 4 4v10q0 2-2 2H6q-2 0-2-2zM4 13h16M9 13v3h6v-3"/></svg>装备</button>
+   <button id="photo" title="拍照 P"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4q1 0 1 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 1-2"/><circle cx="12" cy="13" r="4"/></svg>相机</button>
+    <button id="help" title="玩法 H"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2l-2 2v1m0 3h.01"/></svg>玩法</button>
+    <button id="settings" title="操作设置"><svg viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.64 5.64l2.12 2.12m8.48 8.48 2.12 2.12m0-12.72-2.12 2.12m-8.48 8.48-2.12 2.12"/><circle cx="12" cy="12" r="3.1"/></svg>设置</button>
+  </div>
+ </div>
+ <div id="tips"><span><kbd>WASD</kbd>移动</span><span>拖动环顾</span><span><kbd>Shift</kbd>加速</span></div>
+ <div id="joy"><div></div></div>
+  <div id="cue"><button id="use"></button><button id="next" hidden>下一块地</button><button id="playHere" hidden></button></div>
+ <div id="commands">
+  <button id="boost">加速</button><button id="fly" hidden><kbd>F</kbd>展翼</button><button id="ride"><kbd>R</kbd>上车</button>
+ </div>
+ <div id="bar" hidden><b id="speed">0</b><small>km/h</small></div>
+ <div id="toast" role="status" hidden></div>
+ <div id="clock" hidden><span id="lap"></span><button id="giveup">退出比赛</button></div>
+</section>
+<section id="modal" role="dialog" aria-modal="true" aria-labelledby="title" hidden><div id="sheet"><div id="head"><h2 id="title"></h2><button id="close" aria-label="关闭">×</button></div><div id="body"></div></div></section>
+<div id="capture" hidden><button id="dusk">切换日落</button><button id="download" class="primary">保存照片</button><button id="quitPhoto">返回</button></div>
+<div id="error" hidden>请用支持 WebGL 的新版 Chrome 或 Edge 打开，并启用图形加速。</div>
+</main>
+<script src="render.js"></script>
+<script src="island.js"></script>
+<script src="archipelago.js"></script>
+<script src="models.js"></script>
+<script src="activities.js"></script>
+<script src="residents.js"></script>
+<script src="game.js"></script>
+</body></html>
